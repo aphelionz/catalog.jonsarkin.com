@@ -38,7 +38,7 @@ class ClipClient:
     def search_by_image(self, image_bytes: bytes, limit: int = 20) -> dict:
         resp = self._client.post(
             "/v1/omeka/images/search",
-            files={"file": ("query.jpg", image_bytes, "image/jpeg")},
+            files={"image": ("query.jpg", image_bytes, "image/jpeg")},
             params={"limit": limit},
             timeout=60.0,
         )
