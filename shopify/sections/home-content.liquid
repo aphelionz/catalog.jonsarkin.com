@@ -78,50 +78,6 @@
       </div>
     </div>
 
-    <!-- CURRENTLY AVAILABLE -->
-    <h2 class="section-heading">Currently Available</h2>
-    <div class="body-text">
-      <p>A current selection from the estate. The full inventory is in <a href="/collections/all">Available Works</a>.</p>
-    </div>
-
-    {%- comment -%}
-      Shows only works that are still available: pinned handles first (if
-      any are set in the theme editor), then the rest of the collection, up
-      to the card count. Works at or above the price cap (the Alphabet set)
-      stay in Available Works but don't lead the homepage.
-    {%- endcomment -%}
-    {%- liquid
-      assign featured_max = section.settings.featured_count | default: 4
-      assign featured_cap_cents = section.settings.featured_max_price | default: 5000 | times: 100
-      assign featured_shown = 0
-      assign featured_seen = ','
-      assign featured_pins = section.settings.pinned_handles | default: '' | split: ','
-    -%}
-    <div class="product-grid product-grid--featured">
-      {%- for handle in featured_pins -%}
-        {%- assign handle_clean = handle | strip -%}
-        {%- if handle_clean == blank or featured_shown >= featured_max -%}{%- continue -%}{%- endif -%}
-        {%- assign featured_product = all_products[handle_clean] -%}
-        {%- if featured_product != blank and featured_product.available -%}
-          {%- render 'product-card', product: featured_product -%}
-          {%- assign featured_shown = featured_shown | plus: 1 -%}
-          {%- assign featured_seen = featured_seen | append: featured_product.handle | append: ',' -%}
-        {%- endif -%}
-      {%- endfor -%}
-      {%- for featured_product in collections.all.products -%}
-        {%- if featured_shown >= featured_max -%}{%- break -%}{%- endif -%}
-        {%- assign featured_key = ',' | append: featured_product.handle | append: ',' -%}
-        {%- if featured_product.available and featured_product.price < featured_cap_cents -%}
-          {%- unless featured_seen contains featured_key -%}
-            {%- render 'product-card', product: featured_product -%}
-            {%- assign featured_shown = featured_shown | plus: 1 -%}
-          {%- endunless -%}
-        {%- endif -%}
-      {%- endfor -%}
-    </div>
-
-    {%- render 'release-signup', source: 'home' -%}
-
     <!-- PRESS -->
     <h2 class="section-heading">Press</h2>
     <div class="press-list body-text">
@@ -153,30 +109,7 @@
 {% schema %}
 {
   "name": "Home content",
-  "settings": [
-    {
-      "type": "text",
-      "id": "pinned_handles",
-      "label": "Pinned product handles (comma-separated, optional)",
-      "info": "Shown first, and only while still available. Leave empty to show the first available works in Available Works order."
-    },
-    {
-      "type": "range",
-      "id": "featured_count",
-      "min": 2,
-      "max": 8,
-      "step": 1,
-      "default": 4,
-      "label": "Works shown in 'Currently Available'"
-    },
-    {
-      "type": "number",
-      "id": "featured_max_price",
-      "default": 5000,
-      "label": "Price cap for automatic picks (USD)",
-      "info": "Works at or above this price stay in Available Works but aren't picked for the homepage."
-    }
-  ],
+  "settings": [],
   "presets": [
     {
       "name": "Home content"

@@ -1,7 +1,7 @@
 {%- comment -%}
   404 page. Old product links (from Jon's own store, or works since
   acquired) get a useful landing instead of a dead end: the works available
-  now, a catalogue search for the old title, and the Release list.
+  now and a catalogue search for the old title.
   On a 404, Liquid sees request.path as /404, so the script below reads the
   requested path from the browser and swaps in the work version.
 {%- endcomment -%}
@@ -19,7 +19,6 @@
       <p><a href="{{ routes.all_products_collection_url }}" class="btn btn--primary">See available works</a></p>
       <p data-nf-search hidden><a href="https://catalog.jonsarkin.com/item" class="product-detail__catalog-link">Search the catalogue for &ldquo;<span></span>&rdquo; →</a></p>
     </div>
-    {%- render 'release-signup', source: '404' -%}
   </div>
 </section>
 
