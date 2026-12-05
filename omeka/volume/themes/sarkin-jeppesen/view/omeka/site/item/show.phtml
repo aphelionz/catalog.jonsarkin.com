@@ -86,7 +86,6 @@ $sarkinPersonRef = [
     ],
 ];
 $sourceUrl  = $val('dcterms:source');
-$shopifyUrl = $val('schema:url');
 
 // ── Physical ──
 $mediumVals = array_filter($allVals('dcterms:medium'), $isNotMime);
@@ -145,17 +144,35 @@ $spatial    = $val('dcterms:spatial');
 $rights     = $val('dcterms:rights');
 $creditText = $val('schema:creditText');
 
-// ── Permanent Collection designation ──
+// ── Permanent Collection designation and availability ──
+// A work is offered for sale only when it sits in the Available item set. The owner
+// field cannot signal availability: museum-held works still read as estate-owned.
+$availableItemSetId = 9841;
 $isPermanentCollection = false;
+$inAvailableSet = false;
 foreach ($item->itemSets() as $set) {
     if ($set->displayTitle() === 'Permanent Collection') {
         $isPermanentCollection = true;
-        break;
+    }
+    if ($set->id() === $availableItemSetId) {
+        $inAvailableSet = true;
     }
 }
+$isAvailable = $inAvailableSet && !$isPerson && !$isExhibition && !$isWriting && !$isPermanentCollection;
 
 // Provenance (repeatable)
 $provenanceVals = $allVals('dcterms:provenance');
+
+// [inquire] opens an email to the estate. The subject carries the catalogue number,
+// and the body carries the record URL, so every inquiry names its work.
+$catalogueNumber = ($identifier && !$isPerson)
+    ? html_entity_decode(strip_tags($identifier), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+    : '';
+$inquireSubject = $catalogueNumber === ''
+    ? 'Inquiry'
+    : ($isAvailable ? 'Acquiring ' : 'Inquiry: ') . $catalogueNumber;
+$inquireUrl = 'mailto:art@jonsarkin.com?subject=' . rawurlencode($inquireSubject)
+    . '&body=' . rawurlencode('Catalogue record: https://catalog.jonsarkin.com/item/' . (int) $item->id() . "\n\n");
 
 // ── Documentation ──
 $inscriptions    = $allVals('bibo:annotates');
@@ -592,7 +609,7 @@ if ($isPerson && $item->id() === 3) {
         <div class="record-header-right">
             <h1 id="record-title"><?php echo $escape($pageLabel); ?></h1>
             <div class="icon-actions">
-                <a href="<?php echo $this->url('site/page', ['site-slug' => $this->currentSite()->slug(), 'page-slug' => 'contact']); ?>" class="pill-button">[inquire]</a>
+                <a href="<?php echo $escape($inquireUrl); ?>" class="pill-button">[inquire]</a>
             </div>
         </div>
     </header>
@@ -779,7 +796,7 @@ if ($isPerson && $item->id() === 3) {
                 <button type="button" class="pill-button" onclick="window.print();">[print]</button>
 
                 <a href="<?php echo $this->url('site/page', ['site-slug' => $this->currentSite()->slug(), 'page-slug' => 'rights']); ?>" class="pill-button">[rights]</a>
-                <a href="<?php echo $this->url('site/page', ['site-slug' => $this->currentSite()->slug(), 'page-slug' => 'contact']); ?>" class="pill-button">[inquire]</a>
+                <a href="<?php echo $escape($inquireUrl); ?>" class="pill-button">[inquire]</a>
             </div>
             <h1 id="record-title"><?php echo $escape($pageLabel); ?></h1>
         </div>
@@ -819,12 +836,11 @@ if ($isPerson && $item->id() === 3) {
                 <button type="button" class="pill-button" onclick="window.print();">[print]</button>
 
                 <a href="<?php echo $this->url('site/page', ['site-slug' => $this->currentSite()->slug(), 'page-slug' => 'rights']); ?>" class="pill-button">[rights]</a>
-                <?php if ($shopifyUrl): ?>
-                <a href="<?php echo $shopifyUrl; ?>?utm_source=catalog&amp;utm_medium=acquire&amp;utm_campaign=item-<?php echo $item->id(); ?>" class="pill-button pill-button--acquire" target="_blank" rel="noopener">[acquire]</a>
-                <?php else: ?>
-                <a href="<?php echo $this->url('site/page', ['site-slug' => $this->currentSite()->slug(), 'page-slug' => 'contact']); ?>" class="pill-button">[inquire]</a>
-                <?php endif; ?>
+                <a href="<?php echo $escape($inquireUrl); ?>" class="pill-button<?php echo $isAvailable ? ' pill-button--acquire' : ''; ?>">[inquire]</a>
             </div>
+            <?php if ($isAvailable): ?>
+            <p class="record-availability">Available from the estate. Price on request.</p>
+            <?php endif; ?>
             <h1 id="record-title"><?php echo $escape($pageLabel); ?></h1>
         </div>
     </header>
