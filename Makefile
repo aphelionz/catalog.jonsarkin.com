@@ -105,6 +105,8 @@ deploy: ## Push code (modules/themes) to production and restart Omeka
 		--exclude='cookies.txt' --exclude='.mcp.json' --exclude='exports/' \
 		--exclude='*.sqlite-shm' --exclude='*.sqlite-wal' \
 		--exclude='shopify/' --exclude='sarkin-shopify-mcp/' \
+		--exclude='/sarkin-clip/venv/' --exclude='/sarkin-clip/.venv-native/' \
+		--exclude='/sarkin-clip/segments/' --exclude='/sarkin-clip/.omeka_media_cache/' \
 		./ $(PROD_USER)@$(PROD_HOST):$(PROD_DIR)/
 	ssh $(PROD_USER)@$(PROD_HOST) 'cd $(PROD_DIR) && docker compose -f docker-compose.prod.yml restart omeka'
 
