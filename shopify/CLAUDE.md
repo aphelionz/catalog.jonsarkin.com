@@ -49,7 +49,6 @@ When adding new products, also set the Shopify admin SEO title field to the same
 ## Release list
 - `snippets/release-signup.liquid` is a Shopify customer (newsletter) form. Signups become customers subscribed to email marketing, tagged `release-list` plus `signup-home`, `signup-product`, `signup-acquired` or `signup-404`. Segment on those tags in Shopify Messaging.
 - It appears on the homepage, under every product (different line for acquired works) and on the 404 page.
-- The homepage "Currently Available" module now shows only available works: optional pinned handles first (`pinned_handles`), then the rest of Available Works under the price cap, up to `featured_count`.
 - `sections/not-found.liquid` turns dead `/products/` links into a landing page: available works, a catalogue search for the old handle, and the Release list.
 
 ## Price routing
