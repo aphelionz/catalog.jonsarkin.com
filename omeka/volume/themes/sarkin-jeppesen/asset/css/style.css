@@ -665,6 +665,17 @@ abbr[title] {
 .pill-button--acquire:hover,
 .pill-button--acquire:focus-visible { color: #2e4f38; }
 
+/* Availability line under the action links on artwork pages. Right-aligned
+   at every width, like the action links. Print hides it. */
+.record-availability {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
 /* --- Action Nav --- */
 
 .metadata-bottom { border-top: 2px solid var(--border-color); }
@@ -3217,6 +3228,7 @@ nav.pagination span.row-count {
   /* ── Hide non-essential ── */
   .site-nav,
   .icon-actions,
+  .record-availability,
   .zoom,
   #user-bar,
   #similar-pieces,
