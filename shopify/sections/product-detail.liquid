@@ -161,12 +161,6 @@
             </div>
           {%- endunless -%}
         {%- endif -%}
-
-        {%- if product.available -%}
-          {%- render 'release-signup', source: 'product', compact: true -%}
-        {%- else -%}
-          {%- render 'release-signup', source: 'acquired', compact: true, lead: 'This work has been acquired. New works go to the Release list first, 48 hours before anyone else.' -%}
-        {%- endif -%}
       </div>
     </div>
 
